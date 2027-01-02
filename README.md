@@ -272,6 +272,35 @@ which is why the raw iterations are listed next to the mean.
   checks existence, exact size and (when enabled) the whole-file SHA-256.
 - **Benchmarks are Debug simulator numbers** from the CI machine, not device numbers.
 
+## Verified Tests & Fixed-Bug Log
+
+- **Test suite — 301 XCTest cases: 301 passed, 0 skipped, 0 failing.** Codemagic `mac_mini_m2`, Xcode 27.2, iOS Simulator, build `6b3145a8c0bb1338eccc7446` (commit `996e41e`), strict concurrency + warnings as errors — 0 Swift warnings.
+- **Real bugs found after the suite was green: 4** — diagnostics · retry · concurrency.
+- **From the bug log (quoted from the audit record):**
+
+> completionCallCount only incremented after the retry loop returned, so diagnostics read 0 while an upload was in flight; isRetryable silently missed .httpStatus; the queue controller never pushed its first snapshot into the summary banner.
+
+Counts match the [2026 archive](https://stephencolor.github.io/ios-flutter-2026-archive/) snapshot: 2,133 tests and 45 real bugs across the ten Swift/UIKit kits (December 2026 audit).
+
+## Known Limitations / Out of Scope
+
+- **Kit-specific technical boundaries are listed under Honest boundaries above** (the real transport is compile-verified but not integration-tested against a live server, demo not compiled in CI, adaptive sizing fixed per session, server limits, single-process manifests, source file must stay put, Debug simulator benchmarks).
+- **This repository is the showcase, not the product.** It contains README, licence, diagrams and screenshots; the full Swift package source, the 301-test XCTest suite and `Examples/ResumableUploadDemo` ship in the paid ZIP. No `.swift` files live here.
+- **Stack:** pure Swift / UIKit, iOS 15+, Swift 5.9+; Foundation + CryptoKit + Network only — no SwiftUI, no third-party dependencies.
+- **No upload backend is included:** you provide a server that matches the `UploadTransport` / `JSONUploadEndpoint` contract (initiate, upload part, complete, abort, fetch parts, re-sign), with the matching headers and status responses.
+- **Simulator numbers only:** every test and `XCTMetric` figure was produced on the iOS Simulator (Debug `-Onone` build on the CI machine), not on a physical device.
+
+## Before You Buy (FAQ)
+
+**What is in the ZIP, and can I try it before buying?**
+The Gumroad ZIP carries the full Swift package source, the 301-test XCTest suite, `Examples/ResumableUploadDemo` (9 Swift sources, its own Xcode project), the English + Chinese README, `CHANGELOG.md` and the commercial licence. This repository shows the architecture, screenshots and benchmark tables — there is no source code here.
+
+**What licence do I get, and can I use it in client work?**
+Commercial licence, one-time purchase: use the source in an unlimited number of apps you build or build for clients, modify it and ship compiled apps closed source. Reselling or redistributing the source is not allowed. Full terms: `LICENSE.md`.
+
+**What about refunds, payment methods and the bundle?**
+30-day money-back guarantee — reply to your Gumroad receipt. Gumroad checkout accepts card payments; PayPal is not offered at checkout. Or get all ten Swift/UIKit kits for **$19.90** in the [Swift/UIKit 10-in-1 Bundle](https://stephencolor.gumroad.com/l/swift-uikit-10-in-1-bundle?utm_source=github&utm_medium=repo&utm_campaign=swift-resumable-upload-kit-bundle) (vs $29.00 individually · save $9.10 / 31% · 2,133 tests: 2,130 passed, 3 skipped, 0 failures, 0 warnings · 30-day refund).
+
 ## Get it
 
 Full source, the test suite, the demo app and the English + Chinese documentation are on

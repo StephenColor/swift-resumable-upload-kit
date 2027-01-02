@@ -155,6 +155,35 @@ await coordinator.retry(id)      // 或 retryAllFailed()
 - **源文件从入队到完成期间应保持不变**；预检会检查存在性、精确大小与（启用时的）整文件 SHA-256。
 - **基准数字来自 CI 机器上的 Debug 模拟器构建**，不是真机数字。
 
+## 已验证测试与已修 Bug 日志
+
+- **测试套件 —— 301 项测试：通过 301、跳过 0、失败 0。** Codemagic `mac_mini_m2`、Xcode 27.2、iOS 模拟器、build `6b3145a8c0bb1338eccc7446`（commit `996e41e`）、严格并发 + 警告即错误 —— 0 条 Swift 警告。
+- **测试全绿之后才抓出并修掉的真 Bug：4 个** —— 诊断 · 重试 · 并发。
+- **Bug 日志摘录（据审计记录译出）：**
+
+> completionCallCount 只在重试循环返回之后才自增，所以上传进行中诊断读到的始终是 0；isRetryable 悄悄漏判了 .httpStatus；队列控制器从未把第一份快照推进摘要横幅。
+
+以上数字与公开的 [2026 归档站](https://stephencolor.github.io/ios-flutter-2026-archive/) 一致：十款 Swift/UIKit 套件合计 2,133 项测试、45 个真 Bug（2026 年 12 月审计）。
+
+## 已知局限 / 不在范围内
+
+- **本套件自身的技术边界已在上文「已知边界（诚实说明）」一节列出**（真实传输层只过编译、未对真实服务器做集成测试；演示工程不在 CI 编译；自适应分片在会话内固定；服务端上限优先；清单单进程写入；源文件需保持在原位；Debug 模拟器基准）。
+- **本仓库是展示页，不是商品本身。** 这里只有 README、授权、架构图与截图；完整 Swift 包源码、301 项 XCTest 套件与 `Examples/ResumableUploadDemo` 都在付费压缩包里。本仓没有任何 `.swift` 文件。
+- **技术栈：** 纯 Swift / UIKit，iOS 15+，Swift 5.9+；仅 Foundation + CryptoKit + Network —— 零 SwiftUI、零第三方依赖。
+- **不含上传后端：** 你需要提供符合 `UploadTransport` / `JSONUploadEndpoint` 契约的服务器（initiate、upload part、complete、abort、fetch parts、re-sign），以及对应的请求头与状态码响应。
+- **只有模拟器数字：** 所有测试与 `XCTMetric` 数据都产自 iOS 模拟器（CI 机器的 Debug `-Onone` 构建），不是真机数据。
+
+## 购买前须知（FAQ）
+
+**压缩包里有什么？买之前能先试用吗？**
+Gumroad 压缩包里是完整 Swift 包源码、301 项 XCTest 套件、`Examples/ResumableUploadDemo`（9 个 Swift 源文件，自带 Xcode 工程）、中英文 README、`CHANGELOG.md` 与商业授权。本仓库展示的是架构、截图与基准表 —— 没有源码。
+
+**拿到的是什么授权？能用在客户项目里吗？**
+商业授权，一次买断：可用于不限数量的自营 App 或为客户构建的 App，可修改并以编译后的闭源 App 发布；不得转售或再分发源码。完整条款见 `LICENSE.md`。
+
+**退款、支付方式和全家桶怎么算？**
+30 天退款保证 —— 回复 Gumroad 收据即可退款。Gumroad 结账目前仅支持银行卡付款，结账页不提供 PayPal。也可以看 [Swift/UIKit 10-in-1 全家桶](https://stephencolor.gumroad.com/l/swift-uikit-10-in-1-bundle?utm_source=github&utm_medium=repo&utm_campaign=swift-resumable-upload-kit-bundle)：十款一起 **$19.90**（单买合计 $29.00，立省 $9.10 / 31% · 2,133 项测试：2,130 通过、3 跳过、0 失败、0 警告 · 30 天退款）。
+
 ## 获取
 
 完整源码、测试套件、演示 App 与中英文文档在 Gumroad 上，一次买断，商业授权，30 天退款保证：
